@@ -5,6 +5,7 @@
 <title>My Radio</title>
 <meta name="description" content="Simple web player for my M3U radio playlists.">
 <meta name="theme-color" content="#0b0f14">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <!-- SVG favicon -->
 <link rel="icon" type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b0f14'/%3E%3Cpath d='M4 13a8 8 0 0 1 16 0' stroke='%235fb1ff' stroke-width='2'/%3E%3Crect x='3' y='13' width='4' height='7' rx='1' fill='%235fb1ff'/%3E%3Crect x='17' y='13' width='4' height='7' rx='1' fill='%235fb1ff'/%3E%3C/svg%3E" />
@@ -419,6 +420,16 @@ const CONFIG = {
   METADATA_PROXY: "" // e.g. "https://your-worker.example.workers.dev/"
 };
 
+// How long to wait for a station to start playing before we assume it's
+// dead/unreachable and skip to the next one. Raise this if you're on a slow
+// connection and stations are getting skipped before they finish buffering.
+const STREAM_TIMEOUT_MS = 15000;
+// If this many stations in a row fail within a short window, stop
+// auto-skipping — it's more likely the listener's own connection is down
+// than every single station being dead at once.
+const MAX_CONSECUTIVE_FAILURES = 5;
+const FAILURE_WINDOW_MS = 30000;
+
 /* DOM and State */
 const els = {};
 const state = {
@@ -454,6 +465,10 @@ const state = {
   // Playback watchdog to skip stalled streams
   playSeq: 0,
   playWatchdog: null,
+  currentHls: null,
+  consecutiveFailures: 0,
+  firstFailureTime: 0,
+  autoSkipSuspended: false,
   // New states
   favorites: [],
   buffering: false,
@@ -525,8 +540,8 @@ function wireUI() {
   els.searchInput.addEventListener("input", debounce(onSearch, 120));
 
   els.playPauseBtn.addEventListener("click", togglePlayPause);
-  els.prevBtn.addEventListener("click", playPrev);
-  els.nextBtn.addEventListener("click", playNext);
+  els.prevBtn.addEventListener("click", () => playPrev());
+  els.nextBtn.addEventListener("click", () => playNext());
   els.shuffleBtn.addEventListener("click", shuffle);
   els.homeBtn.addEventListener("click", () => { location.hash = ""; onRouteChange(); });
 
@@ -548,7 +563,13 @@ function wireUI() {
   els.eqPresetClassical.addEventListener("click", () => loadEQPreset("classical"));
   els.eqPresetBassBoost.addEventListener("click", () => loadEQPreset("bassboost"));
 
-  els.audio.addEventListener("playing", () => { updatePlayIcon(true); clearPlayWatchdog(); setBuffering(false); });
+  els.audio.addEventListener("playing", () => {
+    updatePlayIcon(true);
+    clearPlayWatchdog();
+    setBuffering(false);
+    state.consecutiveFailures = 0;
+    state.autoSkipSuspended = false;
+  });
   els.audio.addEventListener("canplay", () => { clearPlayWatchdog(); setBuffering(false); });
   els.audio.addEventListener("canplaythrough", () => { clearPlayWatchdog(); setBuffering(false); });
   els.audio.addEventListener("pause", () => updatePlayIcon(false));
@@ -1108,6 +1129,8 @@ function removeFavorite(url) {
 function playFromList(list, idx) {
   const item = list[idx];
   if (!item) return;
+  state.consecutiveFailures = 0;
+  state.autoSkipSuspended = false;
   state.currentIndex = idx;
   setNowPlaying(item);
   loadAndPlay(item.url, item);
@@ -1136,8 +1159,8 @@ function setNowPlaying(item) {
     navigator.mediaSession.playbackState = "playing";
     navigator.mediaSession.setActionHandler("play", () => playAudio());
     navigator.mediaSession.setActionHandler("pause", () => pauseAudio());
-    navigator.mediaSession.setActionHandler("previoustrack", playPrev);
-    navigator.mediaSession.setActionHandler("nexttrack", playNext);
+    navigator.mediaSession.setActionHandler("previoustrack", () => playPrev());
+    navigator.mediaSession.setActionHandler("nexttrack", () => playNext());
   }
 }
 
@@ -1299,16 +1322,11 @@ function schedulePlayWatchdog() {
   state.playWatchdog = setTimeout(() => {
     if (state.playSeq !== seq) return;
     if (!isActuallyPlaying()) {
-      // Skip to next stream if the current one failed to start in 5s
-      console.warn("Stream did not start within 5s; skipping to next.");
-      if (state.currentItems.length > 1) {
-        playNext();
-      } else {
-        updatePlayIcon(false);
-        setBuffering(false);
-      }
+      // Skip to next stream if the current one failed to start in time
+      console.warn(`Stream did not start within ${STREAM_TIMEOUT_MS / 1000}s; treating as a stream failure.`);
+      handleStreamFailure();
     }
-  }, 5000);
+  }, STREAM_TIMEOUT_MS);
 }
 
 function setBuffering(v) {
@@ -1325,10 +1343,31 @@ function setBuffering(v) {
 function loadAndPlay(url, item) {
   try {
     if (!item) item = { name: "Unknown", url };
+    if (state.currentHls) {
+      state.currentHls.destroy();
+      state.currentHls = null;
+    }
     els.audio.pause();
     els.audio.src = "";
-    els.audio.src = url || "";
     if (!url) { pauseAudio(); return; }
+
+    const isHls = /\.m3u8(\?.*)?$/i.test(url);
+    if (isHls && window.Hls && Hls.isSupported()) {
+      state.currentHls = new Hls();
+      state.currentHls.loadSource(url);
+      state.currentHls.attachMedia(els.audio);
+      state.currentHls.on(Hls.Events.ERROR, (event, data) => {
+        if (data && data.fatal) {
+          console.warn("Fatal HLS error, treating as a stream failure:", data);
+          onAudioError();
+        }
+      });
+    } else {
+      // Either not HLS, or the browser has native HLS support (e.g. Safari)
+      // and doesn't need hls.js at all.
+      els.audio.src = url;
+    }
+
     startNowPlayingPipeline(item);
     playAudio();
     schedulePlayWatchdog();
@@ -1338,6 +1377,19 @@ function loadAndPlay(url, item) {
 }
 
 function togglePlayPause() {
+  if (state.autoSkipSuspended) {
+    // Manual retry: give the current station a fresh chance instead of
+    // silently re-attempting whatever failed before.
+    state.consecutiveFailures = 0;
+    state.autoSkipSuspended = false;
+    const it = state.currentItems[state.currentIndex];
+    if (it) {
+      setNowPlaying(it);
+      loadAndPlay(it.url, it);
+      refreshActiveStationHighlight();
+      return;
+    }
+  }
   if (!els.audio.src) return;
   els.audio.paused ? playAudio() : pauseAudio();
 }
@@ -1345,7 +1397,11 @@ function updatePlayIcon(playing) {
   if (state.buffering) return;
   els.playPauseBtn.innerHTML = icon(playing ? "pause" : "play");
 }
-function playNext() {
+function playNext(isAutoSkip) {
+  if (!isAutoSkip) {
+    state.consecutiveFailures = 0;
+    state.autoSkipSuspended = false;
+  }
   if (!state.currentItems.length) return;
   const i = (state.currentIndex + 1) % state.currentItems.length;
   state.currentIndex = i;
@@ -1354,7 +1410,11 @@ function playNext() {
   loadAndPlay(it.url, it);
   refreshActiveStationHighlight();
 }
-function playPrev() {
+function playPrev(isAutoSkip) {
+  if (!isAutoSkip) {
+    state.consecutiveFailures = 0;
+    state.autoSkipSuspended = false;
+  }
   if (!state.currentItems.length) return;
   const i = (state.currentIndex - 1 + state.currentItems.length) % state.currentItems.length;
   state.currentIndex = i;
@@ -1444,6 +1504,34 @@ function onAudioError() {
   console.warn("Audio error", els.audio.error);
   clearPlayWatchdog();
   setBuffering(false);
+  handleStreamFailure();
+}
+function handleStreamFailure() {
+  const now = Date.now();
+  if (now - state.firstFailureTime > FAILURE_WINDOW_MS) {
+    // Starting a fresh failure window.
+    state.firstFailureTime = now;
+    state.consecutiveFailures = 0;
+  }
+  state.consecutiveFailures++;
+
+  if (state.consecutiveFailures > MAX_CONSECUTIVE_FAILURES) {
+    // Several stations failing back-to-back is more likely the listener's
+    // own connection than every single station being dead at once — stop
+    // auto-skipping instead of silently cycling through the whole list.
+    console.warn(`${state.consecutiveFailures} stations failed in a row; pausing auto-skip.`);
+    state.autoSkipSuspended = true;
+    setBuffering(false);
+    updatePlayIcon(false);
+    renderMetaLine();
+    return;
+  }
+
+  if (state.currentItems.length > 1) {
+    playNext(true);
+  } else {
+    updatePlayIcon(false);
+  }
 }
 
 /* ===========================
@@ -1732,7 +1820,8 @@ function renderMetaLine() {
   const m = state.streamMeta || {};
   const parts = [];
 
-  if (state.currentSong && state.currentSong.trim()) parts.push(state.currentSong.trim());
+  if (state.autoSkipSuspended) parts.push("Can't connect — check your internet connection");
+  else if (state.currentSong && state.currentSong.trim()) parts.push(state.currentSong.trim());
   else if (state.buffering) parts.push("Loading stream...");
 
   const codec = (m.codec || "").trim();
