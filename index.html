@@ -1953,7 +1953,24 @@ function escapeHtml(s) {
 function debounce(fn, ms=100) {
   let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn.apply(null, args), ms); };
 }
-function toLocalTime(v) { try { return new Date(v).toLocaleString(); } catch { return v; } }
+function toLocalTime(v) {
+  try {
+    const d = new Date(v);
+    const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+    const yyyy = d.getFullYear();
+    const mon = months[d.getMonth()];
+    const dd = String(d.getDate()).padStart(2, '0');
+    let h = d.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    const hh = String(h).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    const sec = String(d.getSeconds()).padStart(2, '0');
+    const time = `${hh}:${min}:${sec} ${ampm}`;
+    return `${yyyy}/${mon}/${dd}, ${time}`;
+  } catch { return v; }
+}
 function unique(arr) { return Array.from(new Set(arr.filter(Boolean))); }
 
 /* Icon helper */
