@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230d1117'/%3E%3Cpath d='M4 13a8 8 0 0 1 16 0' stroke='%235858ff' stroke-width='2'/%3E%3Crect x='3' y='13' width='4' height='7' rx='1' fill='%235858ff'/%3E%3Crect x='17' y='13' width='4' height='7' rx='1' fill='%235858ff'/%3E%3C/svg%3E" />
 <style>
-:root{--bg:#0d1117;--bg-soft:#161b22;--card:#21262d;--card-hover:#30363d;--text:#e6edf3;--muted:#8b949e;--text-muted:#6e7681;--brand:#5858ff;--brand-hover:#7979ff;--accent:#56d364;--border:#30363d;--success:#3fb950;--warning:#d29922;--danger:#f85149;--spinner:#5858ff;--btn-bg:#21262d;--card-hover-border:#30363d;--radius:6px;--radius-sm:4px;--radius-lg:10px;--radius-full:999px;--shadow:0 4px 12px rgba(0,0,0,.4);--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-lg:0 12px 32px rgba(0,0,0,.5);--brand-glow:rgba(88,88,255,.3);--transition:.15s ease}
+:root{--bg:#0d1117;--bg-soft:#161b22;--card:#21262d;--card-hover:#30363d;--text:#e6edf3;--muted:#8b949e;--text-muted:#6e7681;--brand:#5858ff;--brand-hover:#7979ff;--accent:#56d364;--border:#30363d;--success:#3fb950;--warning:#d29922;--danger:#f85149;--spinner:#5858ff;--btn-bg:#21262d;--card-hover-border:#30363d;--radius:6px;--radius-sm:4px;--radius-lg:10px;--radius-full:999px;--shadow:0 4px 12px rgba(0,0,0,.4);--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-lg:0 12px 32px rgba(0,0,0,.5);--brand-glow:rgba(88,88,255,.3);--transition:.15s ease;--on-brand:#ffffff;--control-surface:var(--card);--control-surface-hover:var(--card-hover);--on-control:var(--text)}
 html[data-theme="light"]{--bg:#ffffff;--bg-soft:#f6f8fa;--card:#eaeef2;--card-hover:#d0d7de;--text:#1f2328;--muted:#656d76;--text-muted:#8c959f;--brand:#0909da;--brand-hover:#0505ae;--border:#d0d7de;--card-hover-border:#d0d7de;--btn-bg:#eaeef2;--spinner:#0909da;--shadow:0 4px 12px rgba(140,149,159,.2);--shadow-sm:0 1px 3px rgba(140,149,159,.18);--shadow-lg:0 12px 32px rgba(140,149,159,.3);--brand-glow:rgba(9,9,218,.25)}
 html[data-theme="hc-dark"]{--bg:#000000;--bg-soft:#000000;--card:#000000;--card-hover:#262626;--text:#ffffff;--muted:#ffffff;--text-muted:#a3a3a3;--brand:#00ffff;--brand-hover:#33ffff;--border:#9370ff;--card-hover-border:#9370ff;--btn-bg:#000000;--success:#00ffff;--warning:#ff37cb;--danger:#ff4444;--spinner:#00ffff;--shadow:0 4px 12px rgba(255,255,255,.15);--shadow-sm:0 1px 3px rgba(255,255,255,.12);--shadow-lg:0 12px 32px rgba(255,255,255,.22);--brand-glow:rgba(0,255,255,.35)}
 html[data-theme="hc-light"]{--bg:#ffffff;--bg-soft:#ffffff;--card:#ffffff;--card-hover:#d9d9d9;--text:#000000;--muted:#000000;--text-muted:#5c5c5c;--brand:#ff0000;--brand-hover:#cc0000;--border:#6c8f00;--card-hover-border:#6c8f00;--btn-bg:#ffffff;--success:#ff0000;--warning:#00c834;--danger:#00bbbb;--spinner:#ff0000;--shadow:0 4px 12px rgba(0,0,0,.15);--shadow-sm:0 1px 3px rgba(0,0,0,.12);--shadow-lg:0 12px 32px rgba(0,0,0,.22);--brand-glow:rgba(255,0,0,.25)}
@@ -35,8 +35,8 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Canta
 
 /* Settings dropdown (theme + base color), matching the file browser's icon-button + popover pattern */
 .settings-dropdown{position:relative;flex:0 0 auto}
-.theme-btn.settings-btn{height:auto;width:auto;padding:.375rem;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);color:var(--muted);display:flex;align-items:center;justify-content:center}
-.theme-btn.settings-btn:hover{color:var(--text);border-color:var(--brand)}
+.theme-btn.settings-btn{height:auto;width:auto;padding:.375rem;background:var(--control-surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--on-control)!important;display:flex;align-items:center;justify-content:center}
+.theme-btn.settings-btn:hover{background:var(--control-surface-hover);border-color:var(--brand)}
 .theme-btn.settings-btn svg{width:16px;height:16px}
 .theme-panel{position:absolute;top:100%;right:0;margin-top:.375rem;width:240px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:0;display:none;flex-direction:column;z-index:20}
 .theme-panel.show{display:flex}
@@ -60,8 +60,16 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Canta
 .theme-swatch.active{border-color:var(--text)}
 .theme-custom-row{display:flex;align-items:center;gap:.5rem;margin-top:.5rem}
 .theme-custom-row input[type=color]{width:32px;height:28px;border:1px solid var(--border);border-radius:var(--radius-sm);background:0 0;padding:0;cursor:pointer}
-.theme-reset-btn{flex:1;border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:var(--radius);padding:.3rem .5rem;cursor:pointer;font-size:.75rem}
-.theme-reset-btn:hover{color:var(--text);border-color:var(--brand)}
+.theme-reset-btn{flex:1;border:1px solid var(--border);background:var(--control-surface);color:var(--on-control)!important;border-radius:var(--radius);padding:.3rem .5rem;cursor:pointer;font-size:.75rem}
+.theme-reset-btn:hover{background:var(--control-surface-hover);border-color:var(--brand)}
+.theme-subtle-label{font-size:.72rem;color:var(--text-muted);margin:0 0 .375rem}
+.intensity-bar-wrap{display:flex;align-items:center;gap:.5rem;width:100%;margin-bottom:.5rem}
+.intensity-bar-label{font-size:.62rem;color:var(--text-muted);flex-shrink:0;text-transform:uppercase;letter-spacing:.05em}
+.intensity-bar{display:flex;flex:1;height:1.6rem;border-radius:var(--radius-full);overflow:hidden;border:1px solid var(--border)}
+.intensity-seg{flex:1;border:none;border-right:1px solid rgba(0,0,0,.15);cursor:pointer;padding:0;position:relative}
+.intensity-seg:last-child{border-right:none}
+.intensity-seg:hover{filter:brightness(1.12)}
+.intensity-seg.active{box-shadow:inset 0 0 0 2px var(--on-control)}
 
 /* Wider main container to reduce left/right empty space */
 #app{max-width:1600px;margin:70px auto 96px;padding:0 12px}
@@ -87,7 +95,7 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Canta
 .station:hover{transform:translateY(-1px) scale(1.008);border-color:var(--card-hover-border)}
 .station:active{transform:translateY(0) scale(.997)}
 .station:focus-visible{outline:2px solid var(--brand);outline-offset:2px;box-shadow:0 0 0 3px var(--brand-glow)}
-.station .play{font-size:18px;width:40px;height:40px;border-radius:var(--radius);border:1px solid var(--border);background:var(--btn-bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color var(--transition),border-color var(--transition)}
+.station .play{font-size:18px;width:40px;height:40px;border-radius:var(--radius);border:1px solid var(--border);background:var(--control-surface);color:var(--on-control);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color var(--transition),border-color var(--transition)}
 .station .play:hover{border-color:var(--brand)}
 .station .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .station .playlist{font-size:12px;color:var(--muted);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -117,12 +125,12 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Canta
 .eq-content label { display: block; color: var(--text); margin: 8px 0 0 0; }
 .eq-slider { width: 100%; margin: 8px 0; accent-color: var(--brand); }
 .eq-preset { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; } /* Added flex-wrap for more presets */
-.eq-preset button { flex: 1; padding: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; border-radius: var(--radius); min-width: 60px; transition:border-color var(--transition); } /* Added min-width for better wrapping */
+.eq-preset button { flex: 1; padding: 8px; border: 1px solid var(--border); background: var(--control-surface); color: var(--on-control); cursor: pointer; border-radius: var(--radius); min-width: 60px; transition:border-color var(--transition); } /* Added min-width for better wrapping */
 .eq-preset button:hover { border-color: var(--brand); }
 .eq-content button { color: var(--text); }
 /* Close button as small icon in top-right */
 #eqClose { position: absolute; top: 12px; right: 12px; background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background .2s; }
-#eqClose:hover { background: var(--card); }
+#eqClose:hover { background: var(--control-surface); }
 
 /* Favorites empty state */
 .favorites-empty { text-align: center; padding: 40px; color: var(--muted); }
@@ -130,10 +138,10 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Canta
 /* Player base styles */
 .player{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6, auto) 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--border);background:linear-gradient(180deg,transparent,rgba(0,0,0,6%)),var(--bg-soft);box-shadow:var(--shadow-lg)}
 .transport { display: contents; }
-.player button{height:40px;width:40px;border-radius:var(--radius);border:1px solid var(--border);background:var(--btn-bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform var(--transition),background-color var(--transition),border-color var(--transition)}
-.player button:hover{border-color:var(--brand)}
+.player button{height:40px;width:40px;border-radius:var(--radius);border:1px solid var(--border);background:var(--control-surface);color:var(--on-control);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform var(--transition),background-color var(--transition),border-color var(--transition)}
+.player button:hover{background:var(--control-surface-hover);border-color:var(--brand)}
 .player button:active{transform:scale(.95)}
-#playPauseBtn{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;border-radius:50%!important;box-shadow:0 2px 10px var(--brand-glow)}
+#playPauseBtn{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--on-brand)!important;border-radius:50%!important;box-shadow:0 2px 10px var(--brand-glow)}
 #playPauseBtn:hover{background:var(--brand-hover)!important;border-color:var(--brand-hover)!important;box-shadow:0 4px 14px var(--brand-glow)}
 .player .now{min-width:0; text-align: left;}
 .now-station{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -389,6 +397,18 @@ a.link:hover{text-decoration:underline}
       </div>
       <div class="theme-panel-section">
         <div class="theme-panel-title">Base Color</div>
+        <div class="theme-subtle-label">Color intensity</div>
+        <div class="intensity-bar-wrap">
+          <span class="intensity-bar-label">Vivid</span>
+          <div class="intensity-bar" id="colorIntensityControl" role="group" aria-label="Color intensity: vivid on the left, muted on the right">
+            <button type="button" class="intensity-seg" data-intensity="100" title="Vivid (100%)" aria-label="Vivid"></button>
+            <button type="button" class="intensity-seg" data-intensity="80" title="80%" aria-label="80%"></button>
+            <button type="button" class="intensity-seg" data-intensity="60" title="60% (default)" aria-label="60%, default"></button>
+            <button type="button" class="intensity-seg" data-intensity="40" title="40%" aria-label="40%"></button>
+            <button type="button" class="intensity-seg" data-intensity="20" title="Muted (20%)" aria-label="Muted"></button>
+          </div>
+          <span class="intensity-bar-label">Muted</span>
+        </div>
         <div class="theme-swatches" id="themeSwatches"></div>
         <div class="theme-custom-row">
           <input type="color" id="themeColorInput" value="#5858ff" title="Pick a custom color">
@@ -623,6 +643,7 @@ function cacheDom() {
   els.themeSwatches = document.getElementById("themeSwatches");
   els.themeColorInput = document.getElementById("themeColorInput");
   els.themeResetBtn = document.getElementById("themeResetBtn");
+  els.colorIntensityControl = document.getElementById("colorIntensityControl");
   state.audio = els.audio;
   updateBrandText();
   updateTitle();
@@ -674,17 +695,27 @@ function wireUI() {
     btn.addEventListener("click", () => saveThemeMode(btn.dataset.theme));
   });
   els.themeColorInput.addEventListener("input", (e) => {
-    setThemeHue(hexToHsl(e.target.value).h);
+    setCustomColor(e.target.value);
   });
-  els.themeResetBtn.addEventListener("click", () => resetThemeHue());
+  els.themeResetBtn.addEventListener("click", () => resetCustomColor());
   els.themeSwatches.addEventListener("click", (e) => {
     const sw = e.target.closest(".theme-swatch");
     if (!sw) return;
-    setThemeHue(parseFloat(sw.dataset.hue));
+    const hue = parseFloat(sw.dataset.hue);
+    const hex = hslToHex(hue, 100, 55);
+    setCustomColor(hex);
+    if (els.themeColorInput) els.themeColorInput.value = hex;
   });
+  if (els.colorIntensityControl) {
+    els.colorIntensityControl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-intensity]");
+      if (!btn) return;
+      setColorIntensity(parseInt(btn.dataset.intensity, 10));
+    });
+  }
   if (window.matchMedia) {
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      if (state.themeHue != null) applyThemeHue(state.themeHue);
+      if (vividColor) applyCustomColor();
     });
   }
   if (els.topbar) {
@@ -2112,21 +2143,41 @@ function icon(name, size = 20, cls = "icon") {
    Theme system
    Five presets — Light, Dark, Auto, HC Dark, HC Light — selected via
    the data-theme attribute (mirrors the file browser's theme model).
-   On top of whichever preset is active, the user can also pick a new
-   "base driving color" for the whole theme: every themed variable keeps
-   its own original saturation & lightness (so the preset's brightness/
-   contrast balance stays intact) — only the hue shifts to match
-   whatever color the user picks.
-   ------------------------------------------------------------------- */
-const THEME_HUE_KEY = "radio:themeHue";
 
-// Original hex values baked into the stylesheet for each preset, used as the S/L reference.
+   On top of whichever preset is active, the user can also pick a custom
+   base color. Whatever color is picked, its exact hue and saturation are
+   used everywhere — untouched — for every background surface (topbar,
+   cards, hover states) and the brand color itself, so the whole app
+   becomes that color. The only per-surface variation left is lightness,
+   nudged just enough to keep borders/hover states visible against a flat
+   fill of the same color.
+
+   Text stays put unless it would actually fail contrast against the new
+   background, in which case it's inverted (or falls back to plain
+   black/white as a last resort) so nothing is ever unreadable.
+
+   "Color intensity" is a 5-step bar (100/80/60/40/20%) for people who
+   find fully-saturated colors hard to look at. 100% is the picked color
+   exactly, byte-for-byte. Each step down blends in more of a calmer,
+   desaturated, lightness-settled version of the same hue, until 20% is
+   almost entirely that calmer version — just a tint of the original
+   color remains. Defaults to 60%.
+   ------------------------------------------------------------------- */
+const THEME_HUE_KEY = "radio:themeHue"; // legacy key from the old hue-only picker, migrated on load
+const CUSTOM_COLOR_KEY = "radio:themeCustomColor";
+const COLOR_INTENSITY_KEY = "radio:themeColorIntensity";
+const DEFAULT_COLOR_INTENSITY = 60;
+let vividColor = null;
+let colorIntensity = DEFAULT_COLOR_INTENSITY;
+
+// Original hex values baked into the stylesheet for each preset — the base
+// palette a picked color is layered on top of.
 const THEME_BASE = {
   dark: {
     "--bg": "#0d1117", "--bg-soft": "#161b22", "--card": "#21262d", "--card-hover": "#30363d",
     "--text": "#e6edf3", "--muted": "#8b949e", "--brand": "#5858ff", "--brand-hover": "#7979ff",
-    "--accent": "#56d364", "--border": "#30363d", "--success": "#3fb950", "--spinner": "#5858ff",
-    "--btn-bg": "#21262d", "--card-hover-border": "#30363d"
+    "--border": "#30363d", "--success": "#3fb950", "--warning": "#d29922", "--danger": "#f85149",
+    "--spinner": "#5858ff", "--btn-bg": "#21262d", "--card-hover-border": "#30363d"
   },
   light: {
     "--bg": "#ffffff", "--bg-soft": "#f6f8fa", "--card": "#eaeef2", "--card-hover": "#d0d7de",
@@ -2137,13 +2188,13 @@ const THEME_BASE = {
     "--bg": "#000000", "--bg-soft": "#000000", "--card": "#000000", "--card-hover": "#262626",
     "--text": "#ffffff", "--muted": "#ffffff", "--brand": "#00ffff", "--brand-hover": "#33ffff",
     "--border": "#9370ff", "--card-hover-border": "#9370ff", "--btn-bg": "#000000",
-    "--success": "#00ffff", "--spinner": "#00ffff"
+    "--success": "#00ffff", "--warning": "#ff37cb", "--danger": "#ff4444", "--spinner": "#00ffff"
   },
   "hc-light": {
     "--bg": "#ffffff", "--bg-soft": "#ffffff", "--card": "#ffffff", "--card-hover": "#d9d9d9",
     "--text": "#000000", "--muted": "#000000", "--brand": "#ff0000", "--brand-hover": "#cc0000",
     "--border": "#6c8f00", "--card-hover-border": "#6c8f00", "--btn-bg": "#ffffff",
-    "--success": "#ff0000", "--spinner": "#ff0000"
+    "--success": "#ff0000", "--warning": "#00c834", "--danger": "#00bbbb", "--spinner": "#ff0000"
   }
 };
 
@@ -2157,8 +2208,12 @@ const THEME_PRESETS = [
   { name: "Yellow", hue: 48 },
   { name: "Green",  hue: 142 },
   { name: "Teal",   hue: 174 },
-  { name: "Cyan",   hue: 191 }
+  { name: "Cyan",   hue: 191 },
+  { name: "Sky",    hue: 199 },
+  { name: "Rose",   hue: 350 }
 ];
+
+function clampNum(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 function hexToHsl(hex) {
   hex = hex.replace("#", "");
@@ -2201,7 +2256,82 @@ function hslToHex(h, s, l) {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-// Which preset's S/L values should currently drive the hue-rotation math.
+function hexToRgb(hex) {
+  hex = hex.replace("#", "");
+  if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+  return {
+    r: parseInt(hex.substr(0, 2), 16),
+    g: parseInt(hex.substr(2, 2), 16),
+    b: parseInt(hex.substr(4, 2), 16)
+  };
+}
+
+// WCAG 2.x relative luminance: https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
+function relLuminance(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const chan = (c) => {
+    c /= 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b);
+}
+
+function contrastRatio(hexA, hexB) {
+  const l1 = relLuminance(hexA), l2 = relLuminance(hexB);
+  const lighter = Math.max(l1, l2), darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function invertHex(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const inv = (n) => clampNum(255 - n, 0, 255).toString(16).padStart(2, "0");
+  return `#${inv(r)}${inv(g)}${inv(b)}`;
+}
+
+// Leaves baseHex alone unless it fails contrast against bgHex. If so, try
+// inverting it first; if even that isn't enough, fall back to whichever
+// of pure black/white is more visible, so text is never actually unreadable.
+function readableTextColor(baseHex, bgHex, minRatio) {
+  if (contrastRatio(baseHex, bgHex) >= minRatio) return baseHex;
+  const inverted = invertHex(baseHex);
+  if (contrastRatio(inverted, bgHex) >= minRatio) return inverted;
+  return contrastRatio("#ffffff", bgHex) >= contrastRatio("#000000", bgHex) ? "#ffffff" : "#000000";
+}
+
+// Nudges hex's LIGHTNESS ONLY (hue & saturation untouched) just far enough
+// that it's visible against bgHex. Used for borders/hover states, which
+// are useless if they're literally identical to the flat fill behind them.
+function visibleVariant(hex, bgHex, targetRatio, maxShift) {
+  if (contrastRatio(hex, bgHex) >= targetRatio) return hex;
+  const { h, s, l } = hexToHsl(hex);
+  const dir = relLuminance(bgHex) < 0.5 ? 1 : -1;
+  let best = hex, bestRatio = contrastRatio(hex, bgHex);
+  for (let step = 1; step <= (maxShift || 40); step++) {
+    const nl = clampNum(l + dir * step, 0, 100);
+    const candidate = hslToHex(h, s, nl);
+    const ratio = contrastRatio(candidate, bgHex);
+    if (ratio > bestRatio) { bestRatio = ratio; best = candidate; }
+    if (ratio >= targetRatio) return candidate;
+    if (nl <= 0 || nl >= 100) break;
+  }
+  return best;
+}
+
+// Blends the picked color toward a calm, desaturated, settled-lightness
+// target as intensity is lowered. Hue never moves. intensityPct is one of
+// 100/80/60/40/20 — at 100 this returns hex completely unchanged; at 20
+// it's mostly the muted target, leaving just a tint of the original color.
+function muteColorAtIntensity(hex, intensityPct) {
+  const { h, s, l } = hexToHsl(hex);
+  const mutedS = clampNum(s * 0.12, 3, 15);
+  const mutedL = clampNum(l + (l < 50 ? 22 : -22), 12, 88);
+  const blend = clampNum((100 - intensityPct) / 80, 0, 1);
+  const newS = s + (mutedS - s) * blend;
+  const newL = l + (mutedL - l) * blend;
+  return hslToHex(h, newS, newL);
+}
+
+// Which preset's base palette a picked color is currently layered on top of.
 function getActivePaletteKey() {
   const attr = document.documentElement.getAttribute("data-theme");
   if (attr === "light" || attr === "dark" || attr === "hc-dark" || attr === "hc-light") return attr;
@@ -2209,38 +2339,116 @@ function getActivePaletteKey() {
   return dark ? "dark" : "light";
 }
 
-function applyThemeHue(hue) {
+function applyCustomColor() {
+  if (!vividColor) return;
   const root = document.documentElement.style;
   const base = THEME_BASE[getActivePaletteKey()];
-  for (const [varName, baseHex] of Object.entries(base)) {
-    const { s, l } = hexToHsl(baseHex);
-    root.setProperty(varName, hslToHex(hue, s, l));
+  const newVals = {};
+  // At 100% intensity: the picked color exactly, no changes. Below that,
+  // the one deliberate exception — the color is blended toward a calmer,
+  // desaturated version of itself first, then applied the same way below.
+  const activeColor = muteColorAtIntensity(vividColor, colorIntensity);
+  // Every surface is the picked color, byte-for-byte — no hue shift, no
+  // saturation change, no lightness substitution.
+  newVals["--bg"] = activeColor;
+  newVals["--bg-soft"] = activeColor;
+  newVals["--card"] = activeColor;
+  newVals["--card-hover"] = activeColor;
+  newVals["--btn-bg"] = activeColor;
+  newVals["--brand"] = activeColor;
+  // Borders and the hover state are the ONE necessary exception: if they
+  // were literally identical to the fill behind them, they'd be invisible.
+  // Each gets the smallest possible lightness nudge (hue & saturation
+  // still untouched) needed to be seeable.
+  newVals["--border"] = visibleVariant(activeColor, activeColor, 2.2, 50);
+  newVals["--card-hover-border"] = newVals["--border"];
+  newVals["--brand-hover"] = visibleVariant(activeColor, activeColor, 1.6, 30);
+  // Guaranteed-visible surface for icon-only interactive controls (play
+  // button, transport buttons, settings button). Flattening every panel
+  // to the exact picked color (by design, above) means a button whose
+  // fill is also that exact color can vanish into the panel behind it.
+  // This shifts far enough in lightness (hue & saturation untouched) to
+  // always read as a distinct, clickable surface, then guarantees a
+  // genuinely legible icon color on top of it.
+  const { h: ctrlH, s: ctrlS, l: ctrlL } = hexToHsl(activeColor);
+  const shiftedL = clampNum(ctrlL + (ctrlL < 55 ? 22 : -22), 6, 94);
+  const controlSurface = visibleVariant(hslToHex(ctrlH, ctrlS, shiftedL), activeColor, 2.5, 70);
+  newVals["--control-surface"] = controlSurface;
+  newVals["--control-surface-hover"] = visibleVariant(controlSurface, controlSurface, 1.3, 25);
+  newVals["--on-control"] = contrastRatio("#ffffff", controlSurface) >= contrastRatio("#000000", controlSurface) ? "#ffffff" : "#000000";
+  for (const key of Object.keys(base)) {
+    if (!(key in newVals)) newVals[key] = base[key];
   }
+  for (const [textKey, minRatio] of [["--text", 4.5], ["--muted", 4.5], ["--text-muted", 3]]) {
+    if (!base[textKey]) continue;
+    newVals[textKey] = readableTextColor(base[textKey], newVals["--bg"], minRatio);
+  }
+  for (const [varName, value] of Object.entries(newVals)) root.setProperty(varName, value);
+  const onBrand = contrastRatio("#ffffff", newVals["--brand"]) >= contrastRatio("#000000", newVals["--brand"]) ? "#ffffff" : "#000000";
+  root.setProperty("--on-brand", onBrand);
+  const rgb = hexToRgb(newVals["--brand"]);
+  root.setProperty("--brand-glow", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  markActiveSwatch(hue);
+  if (meta) meta.setAttribute("content", newVals["--bg"]);
+  markActiveSwatch(hexToHsl(activeColor).h);
 }
 
-function clearThemeHueVars() {
+function clearCustomVars() {
   const root = document.documentElement.style;
-  for (const key of ["dark", "light", "hc-dark", "hc-light"]) {
-    for (const varName of Object.keys(THEME_BASE[key])) root.removeProperty(varName);
-  }
-}
-
-function setThemeHue(hue) {
-  state.themeHue = hue;
-  localStorage.setItem(THEME_HUE_KEY, String(hue));
-  applyThemeHue(hue);
-}
-
-function resetThemeHue() {
-  state.themeHue = null;
-  localStorage.removeItem(THEME_HUE_KEY);
-  clearThemeHueVars();
+  const keys = [
+    "--bg", "--bg-soft", "--card", "--card-hover", "--btn-bg", "--border", "--card-hover-border",
+    "--text", "--muted", "--text-muted",
+    "--brand", "--brand-hover", "--on-brand", "--brand-glow",
+    "--control-surface", "--control-surface-hover", "--on-control",
+    "--success", "--warning", "--danger", "--spinner"
+  ];
+  for (const key of keys) root.removeProperty(key);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", "#0d1117");
+}
+
+function setCustomColor(hex) {
+  vividColor = hex;
+  localStorage.setItem(CUSTOM_COLOR_KEY, hex);
+  applyCustomColor();
+  renderIntensityBar();
+}
+
+function resetCustomColor() {
+  vividColor = null;
+  localStorage.removeItem(CUSTOM_COLOR_KEY);
+  clearCustomVars();
   markActiveSwatch(null);
+  renderIntensityBar();
+}
+
+// Paints each segment of the intensity bar with what that step actually
+// looks like for the currently picked color (or a neutral default hue if
+// none is picked yet), so the bar always shows a real vivid-on-the-left,
+// muted-on-the-right gradient rather than a plain slider.
+function renderIntensityBar() {
+  const wrap = els.colorIntensityControl;
+  if (!wrap) return;
+  const baseHex = vividColor || "#5858ff";
+  wrap.querySelectorAll(".intensity-seg").forEach(seg => {
+    const pct = parseInt(seg.dataset.intensity, 10);
+    seg.style.background = muteColorAtIntensity(baseHex, pct);
+  });
+}
+
+function setColorIntensity(pct) {
+  colorIntensity = pct;
+  localStorage.setItem(COLOR_INTENSITY_KEY, String(pct));
+  updateColorIntensityUI();
+  if (vividColor) applyCustomColor();
+}
+
+function updateColorIntensityUI() {
+  const wrap = els.colorIntensityControl;
+  if (!wrap) return;
+  wrap.querySelectorAll("button[data-intensity]").forEach(btn => {
+    btn.classList.toggle("active", parseInt(btn.dataset.intensity, 10) === colorIntensity);
+  });
 }
 
 function markActiveSwatch(hue) {
@@ -2254,7 +2462,7 @@ function markActiveSwatch(hue) {
 function renderThemeSwatches() {
   if (!els.themeSwatches) return;
   els.themeSwatches.innerHTML = THEME_PRESETS.map(p => {
-    const swatchColor = hslToHex(p.hue, 80, 60);
+    const swatchColor = hslToHex(p.hue, 100, 55);
     return `<button type="button" class="theme-swatch" data-hue="${p.hue}" title="${p.name}" style="background:${swatchColor}"></button>`;
   }).join("");
 }
@@ -2269,7 +2477,7 @@ function saveThemeMode(mode) {
     document.documentElement.setAttribute("data-theme", mode);
   }
   updateThemeModeButtons();
-  if (state.themeHue != null) applyThemeHue(state.themeHue);
+  if (vividColor) applyCustomColor();
 }
 
 function updateThemeModeButtons() {
@@ -2282,15 +2490,33 @@ function updateThemeModeButtons() {
 function initTheme() {
   updateThemeModeButtons();
   renderThemeSwatches();
-  const stored = localStorage.getItem(THEME_HUE_KEY);
-  if (stored !== null && stored !== "") {
-    const hue = parseFloat(stored);
-    if (!Number.isNaN(hue)) {
-      state.themeHue = hue;
-      applyThemeHue(hue);
-      if (els.themeColorInput) els.themeColorInput.value = hslToHex(hue, 100, 60);
-      return;
+
+  let storedIntensity = localStorage.getItem(COLOR_INTENSITY_KEY);
+  if (storedIntensity == null) storedIntensity = String(DEFAULT_COLOR_INTENSITY);
+  const parsedIntensity = parseInt(storedIntensity, 10);
+  colorIntensity = [20, 40, 60, 80, 100].includes(parsedIntensity) ? parsedIntensity : DEFAULT_COLOR_INTENSITY;
+  updateColorIntensityUI();
+  renderIntensityBar();
+
+  let storedColor = localStorage.getItem(CUSTOM_COLOR_KEY);
+  if (!storedColor) {
+    // Migrate the old hue-only picker to a real color, if one was set.
+    const storedHue = localStorage.getItem(THEME_HUE_KEY);
+    if (storedHue !== null && storedHue !== "") {
+      const hue = parseFloat(storedHue);
+      if (!Number.isNaN(hue)) {
+        storedColor = hslToHex(hue, 100, 55);
+        localStorage.setItem(CUSTOM_COLOR_KEY, storedColor);
+      }
     }
+    localStorage.removeItem(THEME_HUE_KEY);
+  }
+  if (storedColor) {
+    vividColor = storedColor;
+    applyCustomColor();
+    renderIntensityBar();
+    if (els.themeColorInput) els.themeColorInput.value = storedColor;
+    return;
   }
   markActiveSwatch(null);
 }
